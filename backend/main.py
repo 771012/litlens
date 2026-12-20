@@ -179,12 +179,30 @@ async def global_exception_handler(request: Request, exc: Exception):
 # 前端启动配置（无需鉴权）
 @app.get("/api/config")
 async def get_app_config():
-    """返回前端启动时需要知道的运行形态。"""
-    return {
-        "single_user": app_config.SINGLE_USER_MODE,
-        "payment_enabled": app_config.PAYMENT_ENABLED,
-        "version": app.version,
-    }
+    """返回前端启动时需要知道的运行形态。
+
+    no-store：这个响应决定前端走单机还是 SaaS 分支，绝不能被浏览器
+    启发式缓存——否则换部署形态后浏览器还会拿旧值，把用户弹去 /login。
+    """
+    return JSONResponse(
+        {
+            "single_user": app_config.SINGLE_USER_MODE,
+            "payment_enabled": app_config.PAYMENT_ENABLED,
+            "version": app.version,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+def _dist_file_response(target, status_code: int):
+    """托管 dist 静态文件；HTML 一律 no-cache（带 etag 协商缓存）。
+
+    index.html / landing.html / 404.html 没有 Cache-Control 时，浏览器会按
+    「最后修改时间」启发式缓存，发版后用户可能长时间拿不到新前端。
+    带 hash 的 assets 不受影响，仍可长期缓存。
+    """
+    headers = {"Cache-Control": "no-cache"} if str(target).lower().endswith(".html") else None
+    return FileResponse(target, status_code=status_code, headers=headers)
 
 
 # 注册路由
@@ -206,7 +224,7 @@ app.include_router(llm_routes.router, prefix="/api/llm", tags=["LLM 配置"])
 async def root():
     target, status_code = resolve_dist_file(FRONTEND_DIST, "", single_user=app_config.SINGLE_USER_MODE)
     if target is not None:
-        return FileResponse(target, status_code=status_code)
+        return _dist_file_response(target, status_code)
     return {"message": "AI文献对比Agent API", "version": "1.0.0"}
 
 
@@ -269,4 +287,4 @@ if FRONTEND_DIST.exists():
         )
         if target is None:
             return JSONResponse(status_code=404, content={"detail": "Not Found"})
-        return FileResponse(target, status_code=status_code)
+        return _dist_file_response(target, status_code)
