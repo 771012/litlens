@@ -1,0 +1,204 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# Type checking
+.mypy_cache/
+dmypy.json
+pytype/
+
+# Linting
+.ruff_cache/
+.flake8
+
+# Sphinx documentation
+docs/_build/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# PyCharm
+.idea/
+
+# VS Code
+.vscode/
+
+# Pyre
+.pyre/
+
+# Environments
+.env
+.env.local
+.env.*.local
+.venv/
+venv/
+ENV/
+env/
+
+# =========================
+# Node.js / Frontend
+# =========================
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+frontend/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+.eslintcache
+
+# =========================
+# Project data (DO NOT commit)
+# =========================
+data/pdfs/
+data/chroma_db/
+data/db/
+data/logs/
+# data/ 根目录下的临时/备份文件（勿提交）
+data/_orig_comp.vue
+# 微信支付证书/私钥（严禁提交）
+data/certs/
+*.pem
+
+# =========================
+# Database files
+# =========================
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-shm
+*.db-wal
+
+# =========================
+# Logs
+# =========================
+*.log
+logs/
+
+# =========================
+# OS
+# =========================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# =========================
+# IDE / Editor
+# =========================
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+*~
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+
+# =========================
+# Docker
+# =========================
+docker-compose.override.yml
+
+# =========================
+# Misc
+# =========================
+tempCodeRunnerFile.py
+fix_*.py
+*.tmp
+*.bak
+*.cache
+.cache/
+
+
+# =========================
+# Temp / artifacts
+# =========================
+.pytest-tmp/
+inspect_out.txt
+report_hover.png
+report_normal.png
+src/services/test.py
+
+# =========================
+# 开源仓库卫生
+# =========================
+# 本地论文语料（真实 arXiv PDF，不具备再分发许可，绝不能进仓库）。
+# 演示用的合成 PDF 在 samples/，那个要提交。
+test/
+
+# Agent / 编辑器临时目录
+.claude/
+.codex/
+.superpowers/
+
+# 内部运维 / 规划文档：含服务器地址与商务信息，不进公开仓库
+# （文件保留在本地；如需发布请先脱敏）
+docs/上线执行清单-*.md
+docs/服务器运维手册.md
+docs/上线审计报告-*.md
+docs/上线准备文档-*.md
+docs/上线前检查清单-*.md
+docs/配置核对表-*.md
+docs/可选优化清单-*.md
+docs/扩容与数据隔离路线图-*.md
+docs/会员与非会员权限说明.md
+docs/personal_summary.md
+docs/prometheus-grafana-plan.md
+docs/跨领域迁移决策.md
+docs/superpowers/
+data/wechat-pay-plan.md
+
+# 临时调试脚本与遗留标记
+._*.py
+_enc_test.txt
+.openviking-test.yaml
+OPTIMIZATION_TODO.md
+docker-compose*.yml.bak

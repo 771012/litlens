@@ -1,0 +1,28 @@
+{
+  "基础信息": {
+    "title": "论文的完整英文标题（从文本最开头的第一行提取，通常是文本中出现的第一行大写英文句子，如 'Attention Is All You Need'）",
+    "authors": "作者列表（从原文提取；优先识别 Abstract 之前紧跟在标题后面的作者行，若没有 Abstract 或该位置无作者行，则取 Introduction 之前的作者行；不要从参考文献或文内引用中提取）",
+    "year": "发表年份（从原文提取）",
+    "task_direction": "研究任务/研究方向（从原文摘要或引言提取）"
+  },
+  "核心技术": {
+    "model_architecture": "模型架构创新点（从原文方法部分提取）",
+    "algorithm_idea": "算法核心思路（从原文提取）",
+    "improvement": "改进方案（从原文提取）"
+  },
+  "实验配置": {
+    "datasets": "所用数据集（仅列出原文明确提到的数据集名称）",
+    "experiment_env": "实验环境（仅提取原文明确提到的硬件、框架等）",
+    "metrics": "评价指标（仅提取原文明确提到的指标）"
+  },
+  "对比基准": {
+    "baselines": "基线算法（仅提取原文明确提到的基线）",
+    "comparison_models": "对比模型（仅提取原文明确对比的模型）",
+    "ablation_conclusion": "消融实验结论（仅提取原文中的消融实验结果，如无则标注未提及）"
+  },
+  "论文短板": {
+    "limitations": "局限性（仅提取原文 Limitations/Discussion 部分明确列出的局限，不要编造）",
+    "unsolved_problems": "未解决问题（仅提取原文明确提到的未解决问题）",
+    "optimization_direction": "优化方向（仅提取原文明确提到的未来方向）"
+  }
+}

@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  # 开源版的核心承诺之一：领域包必须随时可用、可校验。
+  # 这个 job 只依赖标准库，跑得很快。
+  domain-packs:
+    name: Domain packs (validate)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: List packs
+        run: python -m src.domains list
+
+      - name: Validate all packs
+        run: python -m src.domains validate
+
+      - name: Render every prompt (catches placeholder mistakes)
+        run: |
+          for kind in extraction column analysis profile; do
+            python -m src.domains prompt ai-papers "$kind" zh > /dev/null
+            python -m src.domains prompt legal-cases "$kind" zh > /dev/null
+          done
+
+  samples:
+    name: Sample PDFs parse
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pypdf (verification only)
+        run: pip install pypdf
+
+      # 示例是开源版「5 分钟跑通」的关键：生成器必须能重放出可解析的 PDF
+      - name: Regenerate samples
+        run: python samples/build_samples.py
+
+      - name: Verify samples are parseable
+        run: python samples/verify_samples.py
+
+      - name: Fail if regeneration produced a diff
+        run: |
+          if ! git diff --quiet -- samples/; then
+            echo "::error::samples/ 与生成器不一致：请运行 python samples/build_samples.py 并提交"
+            git diff --stat -- samples/
+            exit 1
+          fi
+
+  backend-tests:
+    name: Backend tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run pytest
+        env:
+          SKIP_CONFIG_VALIDATION: "1"
+        # --basetemp 指向工作区，避免 /tmp 或系统 Temp 写入被拒的问题
+        run: python -m pytest --basetemp=.pytest-tmp
+
+      - name: Upload pytest temp artifacts (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-tmp
+          path: .pytest-tmp
+
+  # 单机模式是开源版的默认形态，必须保证「零密钥也能启动」。
+  # 只装 config 需要的最小依赖（python-dotenv），验证「不需要任何 API Key」。
+  single-user-boot:
+    name: Single-user mode boots without keys
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install minimal config dependency
+        run: pip install python-dotenv
+
+      - name: Config accepts empty keys in single-user mode
+        env:
+          SINGLE_USER_MODE: "1"
+          APP_ENV: production
+          LLM_API_KEY: ""
+          EMBEDDING_API_KEY: ""
+          JWT_SECRET_KEY: ""
+        run: >-
+          python -c "from src import config;
+          assert config.SINGLE_USER_MODE is True;
+          print('single-user config OK; no server-side key required')"
+
+      # 反向校验：SaaS 模式缺密钥必须拒绝启动（避免有人误把单机放行带到线上）
+      - name: SaaS mode rejects empty keys
+        env:
+          SINGLE_USER_MODE: "0"
+          APP_ENV: production
+          LLM_API_KEY: ""
+          JWT_SECRET_KEY: ""
+        run: |
+          if python -c "from src import config" 2>/dev/null; then
+            echo "::error::SaaS mode should refuse to start without LLM_API_KEY"
+            exit 1
+          fi
+          echo "SaaS mode correctly refused to start"
+
+  frontend-build:
+    name: Frontend build (npm)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci --prefer-offline
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build

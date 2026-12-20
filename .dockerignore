@@ -1,0 +1,37 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+
+# Data (通过 volume 挂载)
+data/
+*.db
+*.db-journal
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Node
+frontend/node_modules/
+
+# 测试
+test/
+
+# 文档
+*.md
+OPTIMIZATION_TODO.md
+
+# 公开页内容（构建期需要，不能被 *.md 排除）
+!frontend/content/**/*.md
+
+# 领域包（prompt 是 .md，必须在构建上下文里）
+!domains/**/*.md
+
+# 其他
+.env
+*.log

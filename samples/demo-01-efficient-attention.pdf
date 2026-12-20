@@ -1,0 +1,137 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 2189 >>
+stream
+BT
+/F1 11 Tf
+56 780 Td
+/F1 15 Tf
+(DEMO SAMPLE - synthetic text for testing, not a real paper) Tj
+0 -15 Td
+/F1 13 Tf
+(Efficient Attention for Long-Context Language Models) Tj
+0 -15 Td
+/F1 11 Tf
+(A. Demo, B. Sample \(2025\)) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 11 Tf
+(Abstract) Tj
+0 -15 Td
+/F1 11 Tf
+(We study the quadratic cost of self-attention and propose a windowed attention variant) Tj
+0 -15 Td
+/F1 11 Tf
+(that keeps global tokens. On long-document benchmarks the method reduces training time) Tj
+0 -15 Td
+/F1 11 Tf
+(while preserving accuracy.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 12 Tf
+(1 Introduction) Tj
+0 -15 Td
+/F1 11 Tf
+(Long-context modeling is limited by the quadratic cost of attention.) Tj
+0 -15 Td
+/F1 11 Tf
+(Prior work reduces cost by sparsity or low-rank approximation, but) Tj
+0 -15 Td
+/F1 11 Tf
+(often degrades retrieval of distant evidence.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 12 Tf
+(2 Method) Tj
+0 -15 Td
+/F1 11 Tf
+(We combine sliding-window attention with a small set of global tokens.) Tj
+0 -15 Td
+/F1 11 Tf
+(Window size is 1024 tokens; global tokens are selected by frequency.) Tj
+0 -15 Td
+/F1 11 Tf
+(The architecture keeps standard multi-head attention in each window.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 12 Tf
+(3 Experiments) Tj
+0 -15 Td
+/F1 11 Tf
+(Datasets: LongBench and PG-19. Metrics: accuracy and perplexity.) Tj
+0 -15 Td
+/F1 11 Tf
+(Baselines: full attention and block-sparse attention.) Tj
+0 -15 Td
+/F1 11 Tf
+(Training uses 8 A100 GPUs and PyTorch.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 12 Tf
+(4 Results) Tj
+0 -15 Td
+/F1 11 Tf
+(Our method matches full attention accuracy on LongBench while) Tj
+0 -15 Td
+/F1 11 Tf
+(reducing training time by 38%. Ablation shows global tokens are) Tj
+0 -15 Td
+/F1 11 Tf
+(responsible for most of the gain; removing them costs 4.1 points.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 12 Tf
+(5 Limitations) Tj
+0 -15 Td
+/F1 11 Tf
+(We evaluate only English corpora. Very long inputs beyond 64k tokens) Tj
+0 -15 Td
+/F1 11 Tf
+(remain untested, and memory savings are modest at short lengths.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 9 Tf
+(Synthetic sample shipped with the repository for demo purposes.) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000344 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2585
+%%EOF

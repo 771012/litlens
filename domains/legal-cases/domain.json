@@ -1,0 +1,98 @@
+{
+  "name": "legal-cases",
+  "version": "0.1.0",
+  "display_name": {
+    "zh": "法学判例",
+    "en": "Legal Cases"
+  },
+  "description": {
+    "zh": "面向法学研究、类案检索与诉讼实务的裁判文书精读与横向对比：争议焦点、适用法条、裁判要旨、事实认定标准、举证责任、裁判结果。",
+    "en": "Structured reading and comparison of judicial decisions for legal research and litigation practice: disputed issues, applicable statutes, holding, fact-finding standard, burden of proof, outcome."
+  },
+  "default_lang": "zh",
+  "supported_langs": ["zh"],
+
+  "chunking": {
+    "markers": [
+      "本院认为",
+      "经审理查明",
+      "原告诉称",
+      "被告辩称",
+      "判决如下",
+      "裁定如下",
+      "本院经审查",
+      "事实与理由",
+      "裁判理由",
+      "法律依据",
+      "上诉",
+      "综上"
+    ],
+    "high_value_keywords": [
+      "本院认为",
+      "经审理查明",
+      "判决如下",
+      "争议焦点",
+      "适用法律",
+      "证据",
+      "赔偿",
+      "责任",
+      "驳回",
+      "支持",
+      "上诉"
+    ],
+    "max_chunks": 8,
+    "chunk_size": 12000,
+    "overlap": 500,
+    "short_paper_threshold": 15000,
+    "max_workers": 4
+  },
+
+  "comparison_queries": [
+    "争议焦点和诉讼请求",
+    "法院认定的事实与证据",
+    "适用的法律条文与裁判说理",
+    "裁判结果与责任承担",
+    "类案裁判观点与实务要点"
+  ],
+
+  "table_dimensions": {
+    "zh": [
+      "案由",
+      "争议焦点",
+      "适用法条",
+      "裁判要旨",
+      "事实认定标准",
+      "举证责任",
+      "裁判结果",
+      "实务借鉴"
+    ]
+  },
+
+  "hallucination_patterns": [
+    "建议咨询专业律师",
+    "建议寻求专业法律意见",
+    "具体情况具体分析",
+    "需要结合具体案情",
+    "以法院最终认定为准",
+    "不构成法律意见",
+    "视具体情况而定",
+    "仅供参考"
+  ],
+  "min_english_terms": 3,
+
+  "not_mentioned": {
+    "zh": "未提及"
+  },
+  "column_not_mentioned": {
+    "zh": "原文未提及"
+  },
+
+  "prompts": {
+    "extraction": "prompts/extraction.zh.md",
+    "column": "prompts/column.zh.md",
+    "analysis": "prompts/analysis.zh.md",
+    "profile": "prompts/profile.zh.md"
+  },
+
+  "eval_cases": "eval_cases.jsonl"
+}

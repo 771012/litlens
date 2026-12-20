@@ -1,0 +1,27 @@
+# 统一所有文本文件为 LF（仓库存储与检出均 LF；Linux 部署，避免 Windows CRLF 噪音）
+* text=auto eol=lf
+
+# 二进制文件一律不转换（避免被 text=auto 误判为文本）
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.bmp binary
+*.pdf binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.otf binary
+*.ttf binary
+*.eot binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.7z binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+*.pyc binary
+*.so binary
+*.dll binary
+*.exe binary

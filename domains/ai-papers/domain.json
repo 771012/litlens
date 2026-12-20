@@ -1,0 +1,127 @@
+{
+  "name": "ai-papers",
+  "version": "1.0.0",
+  "display_name": {
+    "zh": "AI / 机器学习论文",
+    "en": "AI / ML Research Papers"
+  },
+  "description": {
+    "zh": "面向 AI/ML 方向的论文精读与横向对比：模型架构、算法思路、实验配置、基线对比、研究局限与未来方向。",
+    "en": "Structured reading and comparison of AI/ML papers: architecture, method, experiments, baselines, limitations and future work."
+  },
+  "default_lang": "zh",
+  "supported_langs": ["zh", "en"],
+
+  "chunking": {
+    "markers": [
+      "abstract",
+      "introduction",
+      "related work",
+      "method",
+      "approach",
+      "experiment",
+      "result",
+      "conclusion",
+      "limitation",
+      "future work",
+      "discussion"
+    ],
+    "high_value_keywords": [
+      "abstract",
+      "conclusion",
+      "our method",
+      "we propose",
+      "model architecture",
+      "dataset",
+      "experiment",
+      "result",
+      "baseline",
+      "state-of-the-art",
+      "ablation",
+      "limitation",
+      "future work"
+    ],
+    "max_chunks": 8,
+    "chunk_size": 12000,
+    "overlap": 500,
+    "short_paper_threshold": 15000,
+    "max_workers": 4
+  },
+
+  "comparison_queries": [
+    "研究任务和核心贡献",
+    "模型架构和方法创新",
+    "实验数据集和评价指标",
+    "基线模型对比和实验结果",
+    "研究局限性和未来方向"
+  ],
+
+  "table_dimensions": {
+    "zh": [
+      "研究任务/方向",
+      "模型架构创新",
+      "核心算法思路",
+      "使用数据集",
+      "评测指标",
+      "基线算法/对比模型",
+      "消融实验结论",
+      "研究局限性"
+    ],
+    "en": [
+      "Research task / direction",
+      "Model architecture innovations",
+      "Core algorithmic ideas",
+      "Datasets used",
+      "Evaluation metrics",
+      "Baseline algorithms / comparison models",
+      "Ablation experiment conclusions",
+      "Research limitations"
+    ]
+  },
+
+  "hallucination_patterns": [
+    "性别刻板印象",
+    "性别偏见",
+    "种族偏见",
+    "种族/宗教",
+    "社会偏见",
+    "冒犯性语言",
+    "私人信息",
+    "恶意用途",
+    "不公平待遇",
+    "歧视性",
+    "有害内容",
+    "不应在缺乏",
+    "负责任地",
+    "偏见和有毒",
+    "毒性和偏见"
+  ],
+  "min_english_terms": 3,
+
+  "not_mentioned": {
+    "zh": "未提及",
+    "en": "Not mentioned in the original text"
+  },
+  "column_not_mentioned": {
+    "zh": "原文未提及",
+    "en": "Not mentioned in the original text"
+  },
+
+  "prompts": {
+    "extraction": "prompts/extraction.zh.md",
+    "column": {
+      "zh": "prompts/column.zh.md",
+      "en": "prompts/column.en.md"
+    },
+    "analysis": {
+      "zh": "prompts/analysis.zh.md",
+      "en": "prompts/analysis.en.md"
+    },
+    "profile": {
+      "zh": "prompts/profile.zh.md",
+      "en": "prompts/profile.en.md"
+    }
+  },
+
+  "eval_cases": "eval_cases.jsonl"
+}

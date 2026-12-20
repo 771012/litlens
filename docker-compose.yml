@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9
+    container_name: ai-literature-chroma
+    mem_limit: 1g
+    # 以 root 运行确保能写宿主机挂载目录（./data/chroma_db）
+    user: "0:0"
+    volumes:
+      - ./data/chroma_db:/data
+    environment:
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/data
+      - ANONYMIZED_TELEMETRY=FALSE
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q ':1F40 ' /proc/net/tcp"]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+      start_period: 90s
+
+  app:
+    build: .
+    image: ai-literature-compare-app:${APP_IMAGE_TAG:-latest}
+    container_name: ai-literature-compare
+    mem_limit: 1g
+    depends_on:
+      chroma:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"   # 只允许本机访问，公网入口走宿主机 nginx
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      # 生产环境：JWT 密钥必须配置随机值，配置校验将硬性拦截默认值
+      - APP_ENV=production
+      # 信任来自宿主机 nginx(127.0.0.1) 的 X-Forwarded-For，限流按真实用户 IP 计算
+      - FORWARDED_ALLOW_IPS=127.0.0.1
+      # 连接独立 Chroma 服务（避免多 worker 并发写嵌入式库）
+      - CHROMA_CLIENT_MODE=http
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+      # 验证码等内存态数据跨 worker 不共享，初期单 worker 保证一致性（后续可换 Redis/SQLite）
+      - WEB_CONCURRENCY=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

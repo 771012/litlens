@@ -1,0 +1,58 @@
+# 单机自托管版：一条命令起服务，打开浏览器即用。
+#
+#   docker compose -f docker-compose.single.yml up -d
+#
+# 不需要注册账号，不需要服务端 API Key：
+# 打开 http://localhost:8000 后，在左下角「模型配置」里填入你自己的
+# API Key 与接口地址（支持 OpenAI 兼容接口：百炼 / DeepSeek / Kimi / OpenAI …）。
+version: '3.8'
+
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9
+    container_name: litlens-chroma
+    mem_limit: 1g
+    user: "0:0"
+    volumes:
+      - ./data/chroma_db:/data
+    environment:
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/data
+      - ANONYMIZED_TELEMETRY=FALSE
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q ':1F40 ' /proc/net/tcp"]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+      start_period: 90s
+
+  app:
+    build: .
+    image: litlens-app:${APP_IMAGE_TAG:-latest}
+    container_name: litlens
+    mem_limit: 1g
+    depends_on:
+      chroma:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      # 单机模式：无登录 / 无套餐 / 无配额 / 无支付
+      - SINGLE_USER_MODE=1
+      - APP_ENV=production
+      - CHROMA_CLIENT_MODE=http
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+      - WEB_CONCURRENCY=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

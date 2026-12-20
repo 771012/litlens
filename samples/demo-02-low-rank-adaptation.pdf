@@ -1,0 +1,131 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 2034 >>
+stream
+BT
+/F1 11 Tf
+56 780 Td
+/F1 15 Tf
+(DEMO SAMPLE - synthetic text for testing, not a real paper) Tj
+0 -15 Td
+/F1 13 Tf
+(Low-Rank Adaptation for Cross-Domain Transfer) Tj
+0 -15 Td
+/F1 11 Tf
+(C. Demo, D. Sample \(2024\)) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 11 Tf
+(Abstract) Tj
+0 -15 Td
+/F1 11 Tf
+(We compare full fine-tuning with low-rank adaptation when transferring a pretrained) Tj
+0 -15 Td
+/F1 11 Tf
+(model to a new domain. Low-rank adaptation reaches similar quality with far fewer) Tj
+0 -15 Td
+/F1 11 Tf
+(trainable parameters.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 12 Tf
+(1 Introduction) Tj
+0 -15 Td
+/F1 11 Tf
+(Adapting large pretrained models to new domains is expensive.) Tj
+0 -15 Td
+/F1 11 Tf
+(Parameter-efficient methods promise comparable quality at lower cost.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 12 Tf
+(2 Method) Tj
+0 -15 Td
+/F1 11 Tf
+(We inject trainable low-rank matrices into each attention projection.) Tj
+0 -15 Td
+/F1 11 Tf
+(Rank is set to 8 and 16. The base model is frozen during training.) Tj
+0 -15 Td
+/F1 11 Tf
+(The improvement is a reduced parameter budget with stable optimization.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 12 Tf
+(3 Experiments) Tj
+0 -15 Td
+/F1 11 Tf
+(Datasets: a legal corpus and a biomedical corpus.) Tj
+0 -15 Td
+/F1 11 Tf
+(Metrics: F1 and exact match. Baselines: full fine-tuning and adapters.) Tj
+0 -15 Td
+/F1 11 Tf
+(Experiment environment: PyTorch with a single V100 GPU.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 12 Tf
+(4 Results) Tj
+0 -15 Td
+/F1 11 Tf
+(Rank 16 matches full fine-tuning within 0.4 F1 while training only) Tj
+0 -15 Td
+/F1 11 Tf
+(0.5% of parameters. Rank 8 loses 1.8 F1 on the biomedical corpus.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 12 Tf
+(5 Limitations) Tj
+0 -15 Td
+/F1 11 Tf
+(The study covers two domains only. The unsolved problem is choosing) Tj
+0 -15 Td
+/F1 11 Tf
+(rank automatically; we leave adaptive rank selection to future work.) Tj
+0 -15 Td
+/F1 11 Tf
+() Tj
+0 -15 Td
+/F1 9 Tf
+(Synthetic sample shipped with the repository for demo purposes.) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000344 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2430
+%%EOF

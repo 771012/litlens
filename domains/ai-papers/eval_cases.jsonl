@@ -1,0 +1,9 @@
+# 评测用例：每行一个 JSON 对象，供 eval 模块做回归评测。
+# 字段约定（可按需扩展，未使用的字段会被忽略）：
+#   id        用例唯一标识
+#   paper     论文标题或标识
+#   input     送进 LLM 的原文片段（可省略，省略时视为需要人工准备）
+#   expected  期望的结构化字段子集（只校验这里出现的字段）
+#   note      备注
+{"id": "ai-papers-001", "paper": "Attention Is All You Need", "expected": {"基础信息": {"year": "2017"}, "核心技术": {"model_architecture": "Transformer"}}, "note": "经典基线用例：标题/年份/架构应能稳定抽取"}
+{"id": "ai-papers-002", "paper": "LoRA: Low-Rank Adaptation of Large Language Models", "expected": {"核心技术": {"algorithm_idea": "低秩分解"}, "实验配置": {"datasets": "未提及"}}, "note": "校验字段缺失时是否规范标注『未提及』而非编造"}
