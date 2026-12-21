@@ -197,6 +197,8 @@ async def upload_papers(request: Request, files: list[UploadFile] = File(...)):
         increment_usage(user_id, "papers")
 
         stored_name = Path(filepath).name
+        # chunk_count: 成功=chunk 数；向量模型未配置=-1（守卫跳过）；异常=未定义
+        chunk_count = None
         try:
             text = await asyncio.to_thread(extract_text_from_pdf, filepath)
             chunk_count = await asyncio.to_thread(
@@ -216,6 +218,17 @@ async def upload_papers(request: Request, files: list[UploadFile] = File(...)):
             item = {
                 "id": paper_id, "filename": stored_name, "title": metadata["title"],
                 "status": "partial", "error": str(e),
+                "size_kb": size_kb, "pages": page_count,
+            }
+        if chunk_count == -1:
+            # 向量模型未配置：给用户一句能看懂的指引，而不是内部堆栈
+            item = {
+                "id": paper_id, "filename": stored_name, "title": metadata["title"],
+                "status": "partial",
+                "error": (
+                    "向量模型未配置，已跳过检索索引：对比与检索需在「模型配置」中"
+                    "填写向量模型后重新上传"
+                ),
                 "size_kb": size_kb, "pages": page_count,
             }
         results.append(item)

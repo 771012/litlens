@@ -112,11 +112,17 @@ def get_embedding_function() -> Optional[chromadb.EmbeddingFunction]:
     """
     override = get_current_override()
     if override is not None:
+        if not override.embedding_model:
+            # 用户填了对话模型但没填向量模型：视为「没有向量能力」，
+            # 不再回退到服务端 EMBEDDING_MODEL——那只会打到用户厂商
+            # 不存在的 /embeddings 端点上。
+            logger.info("BYOK override has no embedding model; skipping vector indexing")
+            return None
         try:
             return OpenAICompatibleEmbeddingFunction(
                 api_key=override.api_key,
                 base_url=override.base_url,
-                model=override.embedding_model or EMBEDDING_MODEL,
+                model=override.embedding_model,
             )
         except Exception as e:
             logger.warning(f"Failed to create BYOK embedding function: {e}")
@@ -183,8 +189,20 @@ def add_paper_to_vector(
         metadata: 元数据
 
     Returns:
-        添加的 chunk 数量
+        添加的 chunk 数量；未配置向量模型时返回 -1（跳过，不抛异常）
     """
+    # 守卫：没有可用的向量模型时绝不能让 collection.add 落到
+    # Chroma 服务端默认向量化上——它内置的 tokenizers 在部分环境下
+    # 会直接崩溃（'tokenizers.Tokenizer' object has no attribute
+    # 'enable_truncation'），且其向量与用户后续配置的模型不兼容。
+    if get_embedding_function() is None:
+        logger.warning(f"向量模型未配置，跳过检索索引: paper={paper_id}")
+        data_flow_monitor.record(
+            "vector", "add_paper", user_id=user_id, status="error",
+            detail="no embedding model configured",
+        )
+        return -1
+
     collection = get_or_create_collection()
 
     # 解析页码标记，建立字符位置到页码的映射
@@ -273,6 +291,14 @@ def search_papers(
     Returns:
         搜索结果列表
     """
+    if get_embedding_function() is None:
+        logger.warning(f"向量模型未配置，跳过向量检索: query={query[:40]}")
+        data_flow_monitor.record(
+            "vector", "search", user_id=user_id, status="error",
+            detail="no embedding model configured",
+        )
+        return []
+
     collection = get_or_create_collection()
 
     query_params = {

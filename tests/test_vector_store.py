@@ -7,6 +7,18 @@ from unittest.mock import patch, MagicMock, PropertyMock
 os.environ["SKIP_CONFIG_VALIDATION"] = "1"
 
 
+@pytest.fixture(autouse=True)
+def _embedding_available(monkeypatch):
+    """本文件关注向量操作本身：默认假定已配置向量模型。
+
+    未配置向量模型时 add/search 会被守卫短路（返回 -1 / []），
+    那条路径的行为由 test_vector_guard.py 单独覆盖。
+    """
+    from src.services import vector_store as vs
+
+    monkeypatch.setattr(vs, "get_embedding_function", lambda: object())
+
+
 class TestEmbeddingFunction:
     """Embedding 函数测试"""
 
