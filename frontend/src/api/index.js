@@ -18,9 +18,10 @@ let pendingRequests = 0
 // - 结构化抽取（页内有独立的进行中提示）
 // - 论文上传（页内有上传结果区「正在上传并解析，可以先去别的页面」，
 //   上传耗时长，全屏遮罩会把用户锁在原地）
+// - 多篇对比（页内有进度条对话框，单次可达数分钟，遮罩锁人最严重）
 const isNoGlobalLoading = (config) =>
   config && config.url &&
-  /\/extraction\/[^/]+\/extract$|\/library\/upload$/.test(config.url)
+  /\/extraction\/[^/]+\/extract$|\/library\/upload$|\/comparison\/compare$/.test(config.url)
 
 // Refresh mutex: prevent concurrent refresh requests
 let refreshPromise = null
