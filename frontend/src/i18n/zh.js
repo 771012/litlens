@@ -132,7 +132,7 @@ export default {
     categoryNLP: '自然语言处理',
     categoryRL: '强化学习',
     empty: '文献库为空，请上传PDF论文开始使用。',
-    emptyNeedLlm: '还没配置模型：请先填写你自己的 API Key，之后上传与解析才能工作。',
+    emptyNeedLlm: '还没配置模型：请填写 API Key 与向量模型（上传论文必须用向量模型建立检索索引）。',
     filename: '文件名',
     size: '大小',
     category: '分类',

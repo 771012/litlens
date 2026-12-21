@@ -10,6 +10,18 @@ from unittest.mock import patch, MagicMock
 os.environ["SKIP_CONFIG_VALIDATION"] = "1"
 
 
+@pytest.fixture(autouse=True)
+def _embedding_available(monkeypatch):
+    """本文件默认假定已配置向量模型（上传前置条件成立）。
+
+    「未配置向量模型 → 上传被 400 拒绝」的路径由
+    TestUploadPapers.test_upload_rejected_without_embedding 单独覆盖。
+    """
+    monkeypatch.setattr(
+        "backend.routes.library.get_embedding_function", lambda: object()
+    )
+
+
 class TestListPapers:
     """论文列表测试"""
 
@@ -595,3 +607,14 @@ class TestUploadPageLimitPolicy:
         assert item["status"] == "too_many_pages"
         assert item["limit"] == 1000
         assert item["upgrade_suggested"] is False
+
+    @patch("backend.routes.library.get_embedding_function")
+    def test_upload_rejected_without_embedding(self, mock_emb, auth_client):
+        """未配置向量模型：上传在处理任何文件之前被整体拒绝"""
+        mock_emb.return_value = None
+        response = auth_client.post(
+            "/api/library/upload",
+            files={"files": ("test.pdf", b"fake pdf content", "application/pdf")},
+        )
+        assert response.status_code == 400
+        assert "向量模型" in response.text

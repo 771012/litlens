@@ -192,7 +192,7 @@ import UpgradeDialog from '../components/UpgradeDialog.vue'
 import { useLibraryUpload } from '../composables/useLibraryUpload'
 import { useQuota } from '../composables/useQuota'
 import { useI18n } from 'vue-i18n'
-import { hasLlmConfig } from '../composables/useLlmConfig'
+import { hasLlmConfig, isEmbeddingReady } from '../composables/useLlmConfig'
 import { isSingleUser } from '../config'
 
 const { t } = useI18n()
@@ -212,7 +212,8 @@ const knownCategories = computed(() => {
   return [...set]
 })
 
-// 首次使用引导：单机版没有服务端密钥，用户必须先配自己的模型才能解析论文
+// 首次使用引导：单机版没有服务端密钥，用户必须先配自己的模型
+// （含向量模型——上传时强制要求）才能使用
 const llmReady = ref(true)
 const openLlmSettings = () => {
   window.dispatchEvent(new CustomEvent('llm:open-settings'))
@@ -368,15 +369,15 @@ const loadPapers = async () => {
 }
 
 onMounted(async () => {
-  // 单机版没有服务端密钥：没配自己的模型时给出引导
-  llmReady.value = !isSingleUser() || hasLlmConfig()
+  // 单机版没有服务端密钥：对话模型与向量模型都就绪才引导通过
+  llmReady.value = !isSingleUser() || (hasLlmConfig() && isEmbeddingReady())
   window.addEventListener('llm:settings-changed', refreshLlmReady)
   await loadUsage()
   await loadPapers()
 })
 
 const refreshLlmReady = () => {
-  llmReady.value = !isSingleUser() || hasLlmConfig()
+  llmReady.value = !isSingleUser() || (hasLlmConfig() && isEmbeddingReady())
 }
 
 onUnmounted(() => window.removeEventListener('llm:settings-changed', refreshLlmReady))

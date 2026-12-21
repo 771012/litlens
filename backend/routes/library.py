@@ -16,7 +16,12 @@ from src.services.database import (
     get_extracted_paper_ids,
 )
 from src.services.pdf_parser import extract_pdf_metadata, extract_text_from_pdf, get_page_count
-from src.services.vector_store import add_paper_to_vector, delete_paper_from_vector, update_paper_metadata
+from src.services.vector_store import (
+    add_paper_to_vector,
+    delete_paper_from_vector,
+    update_paper_metadata,
+    get_embedding_function,
+)
 from src.services.data_flow_monitor import data_flow_monitor as dfm
 from backend.deps import require_auth
 from backend.i18n import api_error, get_lang
@@ -116,6 +121,19 @@ async def upload_papers(request: Request, files: list[UploadFile] = File(...)):
     user_id = user["id"]
     lang = get_lang(request)
     batch_id = uuid.uuid4().hex[:8]
+
+    # 向量模型是上传的前置条件：论文入库时必须同步建立检索索引，
+    # 否则对比与检索对这篇论文永远不可用。在处理任何文件之前整体拒绝。
+    if get_embedding_function() is None:
+        dfm.record("library", "upload", user_id=user_id, status="error",
+                   detail="no embedding model configured")
+        raise api_error(
+            request, 400,
+            "尚未配置向量模型，无法上传论文：请在左下角「模型配置」中填写向量模型"
+            "（用于建立检索索引），保存后重新上传",
+            "Embedding model not configured. Fill in an embedding model in "
+            "Model Settings (required for retrieval indexing) and try again.",
+        )
 
     for upload_file in files:
         validate_upload_file(upload_file, get_lang(request))

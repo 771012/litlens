@@ -132,7 +132,7 @@ export default {
     categoryNLP: 'NLP',
     categoryRL: 'Reinforcement Learning',
     empty: 'The library is empty. Upload PDFs to get started.',
-    emptyNeedLlm: 'No model configured yet. Fill in your own API key first, otherwise parsing cannot run.',
+    emptyNeedLlm: 'No model configured yet. Fill in your API key and an embedding model (required for uploading papers).',
     filename: 'Filename',
     size: 'Size',
     category: 'Category',

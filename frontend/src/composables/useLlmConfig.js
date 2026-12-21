@@ -75,3 +75,9 @@ export function clearLlmConfig() {
 export function hasLlmConfig() {
   return getLlmConfig() !== null
 }
+
+// 向量模型是上传的前置条件：没填它就无法建立检索索引
+export function isEmbeddingReady() {
+  const cfg = getLlmConfig()
+  return !!(cfg && cfg.embeddingModel)
+}
