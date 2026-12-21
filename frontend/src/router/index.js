@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { authApi } from '../api/auth'
-import { isSingleUser } from '../config'
+import { isSingleUser, loadAppConfig } from '../config'
 import i18n from '../i18n'
 
 const routes = [
@@ -83,6 +83,10 @@ const router = createRouter({
 
 // 路由守卫
 router.beforeEach(async (to, from, next) => {
+  // 双保险：等启动配置就绪再判断（已缓存时同步返回，无额外开销）。
+  // 防止任何在 loadAppConfig 完成前发起的导航按 SaaS 分支误判。
+  await loadAppConfig()
+
   // 单机模式：没有登录概念，全部放行；登录/注册页无意义，直接回文献库
   if (isSingleUser()) {
     // SaaS 专属页面：个人信息（套餐/用量）与支付页，单机版没有对应概念
