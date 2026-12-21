@@ -1768,7 +1768,7 @@ def ensure_domain_templates():
 
 def list_templates(user_id: str):
     """列出用户可用的所有模板（系统 + 自定义）"""
-    ensure_default_template()
+    ensure_domain_templates()
     with get_connection() as conn:
         rows = conn.execute(
             """SELECT id, name, description, is_default, is_system, created_at, updated_at

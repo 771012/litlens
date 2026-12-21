@@ -146,3 +146,14 @@ def test_agent_default_still_uses_active_domain(seeded_db, monkeypatch):
     result = ea.run_extraction("短文本" * 100)
     assert result["extraction_error"] is False
     assert set(result["extraction_result"].keys()) == set(ea.ALL_FIELDS.keys())
+
+
+def test_list_templates_endpoint_path_works(seeded_db):
+    """回归：list_templates 内部曾调用已被重命名的旧函数导致 500。
+
+    模板列表是系统模板展示的唯一数据源，必须有直接覆盖。
+    """
+    templates = db.list_templates("local-user")
+    names = {t["name"] for t in templates}
+    assert {"AI / 机器学习论文", "法学判例", "生物医学", "社会科学"} <= names
+    assert all(t["is_system"] for t in templates if t["name"] in names)
