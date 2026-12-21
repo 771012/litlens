@@ -14,9 +14,13 @@ const api = axios.create({
 
 let pendingRequests = 0
 
-// 带自身进度弹窗的请求不触发全局 Loading（如结构化抽取的 POST）
+// 带自身进度反馈的请求不触发全局 Loading：
+// - 结构化抽取（页内有独立的进行中提示）
+// - 论文上传（页内有上传结果区「正在上传并解析，可以先去别的页面」，
+//   上传耗时长，全屏遮罩会把用户锁在原地）
 const isNoGlobalLoading = (config) =>
-  config && config.url && /\/extraction\/[^/]+\/extract$/.test(config.url)
+  config && config.url &&
+  /\/extraction\/[^/]+\/extract$|\/library\/upload$/.test(config.url)
 
 // Refresh mutex: prevent concurrent refresh requests
 let refreshPromise = null
