@@ -331,6 +331,7 @@ def init_db():
 
         _migrate_add_channel_column(conn)
         _migrate_add_plan_columns(conn)
+        _migrate_add_template_domain(conn)
         # Add is_admin column
         cols = [row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()]
         if "is_admin" not in cols:
@@ -1697,73 +1698,72 @@ def list_comparisons(user_id: str, limit: int = 50) -> list[dict]:
 
 # === 抽取模板管理 ===
 
-DEFAULT_TEMPLATE_NAME = "系统默认模板"
-DEFAULT_FIELDS = {
-    "基础信息": [
-        ("title", "论文的完整英文标题"),
-        ("authors", "作者列表"),
-        ("year", "发表年份"),
-        ("task_direction", "研究任务/研究方向"),
-    ],
-    "核心技术": [
-        ("model_architecture", "模型架构创新点"),
-        ("algorithm_idea", "算法核心思路"),
-        ("improvement", "改进方案"),
-    ],
-    "实验配置": [
-        ("datasets", "所用数据集"),
-        ("experiment_env", "实验环境"),
-        ("metrics", "评价指标"),
-    ],
-    "对比基准": [
-        ("baselines", "对比基线"),
-        ("comparison_models", "对比模型"),
-        ("ablation_conclusion", "捔烒结论"),
-    ],
-    "论文短板": [
-        ("limitations", "局限性"),
-        ("unsolved_problems", "未解决问题"),
-        ("optimization_direction", "优化方向"),
-    ],
-}
 
 
-def ensure_default_template():
-    """确保存在系统默认模板，不存在则创建"""
+
+def ensure_domain_templates():
+    """按领域包生成系统抽取模板（幂等）。
+
+    每个领域包就是一个系统模板：名称/描述/分类/字段全部来自
+    domains/<name>/（schema.json 为字段的唯一来源）。
+    旧版硬编码的领域化默认模板（is_system=1 且未关联领域包）会被清除。
+    """
+    from src.domains import list_domains, load_domain
+
     with get_connection() as conn:
-        row = conn.execute(
-            "SELECT id FROM extraction_templates WHERE is_system = 1 AND name = ?",
-            (DEFAULT_TEMPLATE_NAME,)
-        ).fetchone()
-        if row:
-            return row["id"]
-        
-        now = datetime.now().isoformat()
-        cursor = conn.execute(
-            """INSERT INTO extraction_templates
-               (user_id, name, description, is_default, is_system, created_at, updated_at)
-               VALUES (NULL, ?, ?, 1, 1, ?, ?)""",
-            (DEFAULT_TEMPLATE_NAME, "系统内置的默认抽取模板", now, now)
-        )
-        template_id = cursor.lastrowid
-        
-        sort_cat = 0
-        for cat_name, fields in DEFAULT_FIELDS.items():
-            cat_cursor = conn.execute(
-                "INSERT INTO extraction_categories (template_id, name, sort_order) VALUES (?, ?, ?)",
-                (template_id, cat_name, sort_cat)
+        legacy = conn.execute(
+            "SELECT id FROM extraction_templates WHERE is_system = 1 AND (domain IS NULL OR domain = '')"
+        ).fetchall()
+        for row in legacy:
+            legacy_id = row["id"]
+            cat_ids = [r["id"] for r in conn.execute(
+                "SELECT id FROM extraction_categories WHERE template_id = ?", (legacy_id,)
+            ).fetchall()]
+            for cat_id in cat_ids:
+                conn.execute("DELETE FROM extraction_fields WHERE category_id = ?", (cat_id,))
+            conn.execute("DELETE FROM extraction_categories WHERE template_id = ?", (legacy_id,))
+            conn.execute("DELETE FROM extraction_templates WHERE id = ?", (legacy_id,))
+        if legacy:
+            logger.info("已清除 %d 个旧版硬编码系统模板", len(legacy))
+
+        for pack_name in list_domains():
+            try:
+                pack = load_domain(pack_name)
+            except Exception as exc:  # noqa: BLE001 - 单个领域包损坏不阻塞启动
+                logger.warning("跳过损坏的领域包 %s: %s", pack_name, exc)
+                continue
+
+            exists = conn.execute(
+                "SELECT id FROM extraction_templates WHERE is_system = 1 AND domain = ?",
+                (pack.name,),
+            ).fetchone()
+            if exists:
+                continue
+
+            now = datetime.now().isoformat()
+            cursor = conn.execute(
+                """INSERT INTO extraction_templates
+                   (user_id, name, description, is_default, is_system, domain, created_at, updated_at)
+                   VALUES (NULL, ?, ?, 1, 1, ?, ?, ?)""",
+                (pack.display_name("zh"), pack.description("zh"), pack.name, now, now),
             )
-            cat_id = cat_cursor.lastrowid
-            sort_cat += 1
-            
-            for sort_field, (field_name, field_desc) in enumerate(fields):
-                conn.execute(
-                    "INSERT INTO extraction_fields (category_id, name, description, sort_order) VALUES (?, ?, ?, ?)",
-                    (cat_id, field_name, field_desc, sort_field)
+            template_id = cursor.lastrowid
+
+            sort_cat = 0
+            for cat_name, fields in pack.schema.items():
+                cat_cursor = conn.execute(
+                    "INSERT INTO extraction_categories (template_id, name, sort_order) VALUES (?, ?, ?)",
+                    (template_id, cat_name, sort_cat),
                 )
-        
+                cat_id = cat_cursor.lastrowid
+                sort_cat += 1
+                for sort_field, (field_name, field_desc) in enumerate(fields.items()):
+                    conn.execute(
+                        "INSERT INTO extraction_fields (category_id, name, description, sort_order) VALUES (?, ?, ?, ?)",
+                        (cat_id, field_name, field_desc, sort_field),
+                    )
+            logger.info("已从领域包 %s 生成系统模板（id=%s）", pack.name, template_id)
         conn.commit()
-        return template_id
 
 
 def list_templates(user_id: str):
@@ -2005,6 +2005,14 @@ def get_eval_summary(user_id=""):
 
 
 # === 支付订单与退款 ===
+
+def _migrate_add_template_domain(conn):
+    """为 extraction_templates 增加 domain 列（记录系统模板来自哪个领域包）"""
+    columns = [row[1] for row in conn.execute("PRAGMA table_info(extraction_templates)").fetchall()]
+    if "domain" not in columns:
+        conn.execute("ALTER TABLE extraction_templates ADD COLUMN domain TEXT DEFAULT ''")
+        print("[DB Migration] Added domain to extraction_templates")
+
 
 def _migrate_add_channel_column(conn):
     """为旧版 orders 表补充 channel 列（幂等迁移）"""

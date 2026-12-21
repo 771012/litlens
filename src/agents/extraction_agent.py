@@ -14,7 +14,7 @@ from typing import TypedDict
 
 from langgraph.graph import StateGraph, START, END
 
-from src.domains import get_domain
+from src.domains import get_domain, load_domain
 from src.services.llm_client import chat_completion
 
 logger = logging.getLogger(__name__)
@@ -543,10 +543,18 @@ def _effective_field_structure(schema):
     return {cat: list(fields.keys()) for cat, fields in schema.items()}
 
 
-def run_extraction(paper_text, known_fields=None, schema=None, provider="extraction"):
-    # 自定义 schema → 构建专属 prompt，长短文两条路径均按该结构抽取/合并/校验
-    custom_prompt = _build_prompt_from_schema(schema) if schema is not None else None
-    field_structure = _effective_field_structure(schema)
+def run_extraction(paper_text, known_fields=None, schema=None, provider="extraction", domain_name=None):
+    # 领域包模板 → 使用该领域自己的 prompt 与字段结构；
+    # 自定义 schema → 在默认领域模板上派生 prompt；
+    # 都没有 → 使用默认领域包（DOMAIN_PACK）。
+    # 长短文两条路径均按该结构抽取/合并/校验
+    if domain_name:
+        pack = load_domain(domain_name)
+        custom_prompt = pack.extraction_prompt(pack.default_lang)
+        field_structure = pack.field_structure
+    else:
+        custom_prompt = _build_prompt_from_schema(schema) if schema is not None else None
+        field_structure = _effective_field_structure(schema)
     total_start = time.time()
     if len(paper_text) < SHORT_PAPER_THRESHOLD:
         logger.info(f"Short paper ({len(paper_text)} chars), using fast path")

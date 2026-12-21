@@ -1,0 +1,97 @@
+{
+  "name": "biology",
+  "version": "0.1.0",
+  "display_name": {
+    "zh": "生物医学",
+    "en": "Biomedical"
+  },
+  "description": {
+    "zh": "面向生物学与医学研究的论文精读与横向对比：研究对象与模型、实验方法、数据与样本、核心发现、临床或应用意义、研究局限。",
+    "en": "Structured reading and comparison of biomedical papers: study subjects, methods, data and samples, key findings, clinical implications, limitations."
+  },
+  "default_lang": "zh",
+  "supported_langs": ["zh"],
+
+  "chunking": {
+    "markers": [
+      "abstract",
+      "introduction",
+      "materials and methods",
+      "methods",
+      "results",
+      "discussion",
+      "conclusion",
+      "limitations",
+      "study design",
+      "statistical analysis"
+    ],
+    "high_value_keywords": [
+      "abstract",
+      "results",
+      "we show",
+      "significantly",
+      "patients",
+      "samples",
+      "mice",
+      "cell",
+      "assay",
+      "p-value",
+      "limitation",
+      "conclusion"
+    ],
+    "max_chunks": 8,
+    "chunk_size": 12000,
+    "overlap": 500,
+    "short_paper_threshold": 15000,
+    "max_workers": 4
+  },
+
+  "comparison_queries": [
+    "研究问题与研究对象",
+    "实验方法与研究设计",
+    "数据来源与样本规模",
+    "核心发现与统计结果",
+    "研究局限与未来方向"
+  ],
+
+  "table_dimensions": {
+    "zh": [
+      "研究问题/对象",
+      "方法与研究设计",
+      "数据与样本",
+      "核心发现",
+      "关键定量结果",
+      "创新点",
+      "应用与意义",
+      "研究局限"
+    ]
+  },
+
+  "hallucination_patterns": [
+    "具有重大临床意义",
+    "为治疗该疾病提供了新思路",
+    "有望应用于临床",
+    "亟待进一步研究",
+    "显著提高了疗效",
+    "安全且有效",
+    "首次发现",
+    "填补了空白"
+  ],
+  "min_english_terms": 3,
+
+  "not_mentioned": {
+    "zh": "未提及"
+  },
+  "column_not_mentioned": {
+    "zh": "原文未提及"
+  },
+
+  "prompts": {
+    "extraction": "prompts/extraction.zh.md",
+    "column": "prompts/column.zh.md",
+    "analysis": "prompts/analysis.zh.md",
+    "profile": "prompts/profile.zh.md"
+  },
+
+  "eval_cases": "eval_cases.jsonl"
+}

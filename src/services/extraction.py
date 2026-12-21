@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """轻量级论文元数据提取服务
 
 结构化提取已弃用，本模块仅提取基础元数据（标题/作者/年份/摘要）。
@@ -11,7 +11,13 @@ import uuid
 from pathlib import Path
 
 from src.services.pdf_parser import extract_pdf_metadata, extract_text_from_pdf
-from src.services.database import get_extraction, get_paper_by_id, save_extraction, get_template_schema
+from src.services.database import (
+    get_extraction,
+    get_paper_by_id,
+    save_extraction,
+    get_template_schema,
+    get_template,
+)
 from src.services.llm_client import chat_completion
 from src.agents.extraction_agent import run_extraction, _parse_json_response, EXTRACTION_RESPONSE_FORMAT
 
@@ -123,10 +129,19 @@ def run_structured_extraction(paper_id: str, template_id: int = None, user_id: s
     }
 
     paper_text = extract_text_from_pdf(paper["filepath"])
+    # 系统模板绑定领域包（domain 列指向 domains/<name>/）：
+    # 抽取时使用该领域自己的 prompt 与字段结构；
+    # 自定义模板（无 domain）仍走 schema 派生路径。
+    domain_name = None
     schema = None
     if template_id:
-        schema = get_template_schema(template_id, user_id) or None
-    result = run_extraction(paper_text, known_fields=known_fields, schema=schema)
+        template = get_template(template_id, user_id)
+        domain_name = (template or {}).get("domain") or None
+        if not domain_name:
+            schema = get_template_schema(template_id, user_id) or None
+    result = run_extraction(
+        paper_text, known_fields=known_fields, schema=schema, domain_name=domain_name
+    )
     extraction_result = result.get("extraction_result", {})
     extraction_error = result.get("extraction_error", True)
 

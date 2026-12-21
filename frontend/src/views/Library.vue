@@ -85,11 +85,7 @@
           <el-select v-model="categoryFilter" :placeholder="$t('library.categoryFilterPlaceholder')">
             <el-option :label="$t('library.categoryAll')" value="" />
             <el-option :label="$t('library.categoryNone')" value="未分类" />
-            <el-option :label="$t('library.categoryAttention')" value="注意力机制" />
-            <el-option :label="$t('library.categoryLLM')" value="大模型" />
-            <el-option :label="$t('library.categoryVision')" value="计算机视觉" />
-            <el-option :label="$t('library.categoryNLP')" value="自然语言处理" />
-            <el-option :label="$t('library.categoryRL')" value="强化学习" />
+            <el-option v-for="c in knownCategories" :key="c" :label="c" :value="c" />
           </el-select>
         </el-col>
       </el-row>
@@ -135,13 +131,12 @@
               :placeholder="$t('library.categoryNone')"
               @change="handleCategoryChange(row)"
               size="small"
+              filterable
+              allow-create
+              default-first-option
             >
               <el-option :label="$t('library.categoryNone')" value="" />
-              <el-option :label="$t('library.categoryAttention')" value="注意力机制" />
-              <el-option :label="$t('library.categoryLLM')" value="大模型" />
-              <el-option :label="$t('library.categoryVision')" value="计算机视觉" />
-              <el-option :label="$t('library.categoryNLP')" value="自然语言处理" />
-              <el-option :label="$t('library.categoryRL')" value="强化学习" />
+              <el-option v-for="c in knownCategories" :key="c" :label="c" :value="c" />
             </el-select>
           </template>
         </el-table-column>
@@ -167,13 +162,15 @@
           <el-input v-model="editForm.title" maxlength="300" />
         </el-form-item>
         <el-form-item :label="$t('library.category')">
-          <el-select v-model="editForm.category" style="width: 100%">
+          <el-select
+            v-model="editForm.category"
+            style="width: 100%"
+            filterable
+            allow-create
+            default-first-option
+          >
             <el-option :label="$t('library.categoryNone')" value="" />
-            <el-option :label="$t('library.categoryAttention')" value="注意力机制" />
-            <el-option :label="$t('library.categoryLLM')" value="大模型" />
-            <el-option :label="$t('library.categoryVision')" value="计算机视觉" />
-            <el-option :label="$t('library.categoryNLP')" value="自然语言处理" />
-            <el-option :label="$t('library.categoryRL')" value="强化学习" />
+            <el-option v-for="c in knownCategories" :key="c" :label="c" :value="c" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -204,6 +201,16 @@ const papers = ref([])
 const searchQuery = ref('')
 const categoryFilter = ref('')
 const uploadFiles = ref([])
+
+// 分类完全由用户自定：候选 = 文献库中实际出现过的分类
+const knownCategories = computed(() => {
+  const set = new Set()
+  for (const p of papers.value) {
+    const c = (p.category || '').trim()
+    if (c) set.add(c)
+  }
+  return [...set]
+})
 
 // 首次使用引导：单机版没有服务端密钥，用户必须先配自己的模型才能解析论文
 const llmReady = ref(true)

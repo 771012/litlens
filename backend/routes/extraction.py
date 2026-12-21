@@ -10,7 +10,7 @@ from src.services.database import (
     get_extraction, get_paper_by_id, get_extraction_edit,
     save_extraction_edit, clear_extraction_edit,
     check_quota, increment_usage,
-    ensure_default_template, list_templates, get_template,
+    ensure_domain_templates, list_templates, get_template,
     get_template_schema, create_template, update_template,
     delete_template, count_user_templates, get_quota_limit,
 )
@@ -27,7 +27,7 @@ router = APIRouter()
 @router.get("/templates")
 async def list_extraction_templates(request: Request):
     user = await require_auth(request)
-    ensure_default_template()
+    ensure_domain_templates()
     templates = list_templates(user["id"])
     return {"templates": templates}
 

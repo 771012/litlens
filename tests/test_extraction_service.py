@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """轻量元数据提取服务测试"""
 import os
 import json
@@ -149,14 +149,16 @@ def test_metadata_prompt_authors_location_guidance():
 @patch("src.services.extraction.get_paper_by_id")
 @patch("src.services.extraction.extract_pdf_metadata")
 @patch("src.services.extraction.extract_text_from_pdf")
+@patch("src.services.extraction.get_template")
 @patch("src.services.extraction.get_template_schema")
 @patch("src.services.extraction.run_extraction")
 def test_run_structured_extraction_uses_template_schema(
-    mock_agent, mock_schema, mock_text, mock_pdf_meta, mock_paper, mock_save
+    mock_agent, mock_schema, mock_template, mock_text, mock_pdf_meta, mock_paper, mock_save
 ):
     mock_paper.return_value = {"id": "p1", "filepath": "/tmp/p.pdf"}
     mock_pdf_meta.return_value = {"title": "PDF Title", "author": "Author", "year": "2023"}
     mock_text.return_value = "full text " * 3000
+    mock_template.return_value = {"domain": None}
     mock_schema.return_value = {"自定义分类": {"my_field": "自定义字段说明"}}
     mock_agent.return_value = {"extraction_result": {}, "extraction_error": False}
 
@@ -164,6 +166,7 @@ def test_run_structured_extraction_uses_template_schema(
 
     mock_schema.assert_called_once_with(123, "u1")
     assert mock_agent.call_args.kwargs["schema"] == {"自定义分类": {"my_field": "自定义字段说明"}}
+    assert mock_agent.call_args.kwargs["domain_name"] is None
     mock_save.assert_called_once()
 
 

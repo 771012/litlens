@@ -1,0 +1,98 @@
+{
+  "name": "social-science",
+  "version": "0.1.0",
+  "display_name": {
+    "zh": "社会科学",
+    "en": "Social Science"
+  },
+  "description": {
+    "zh": "面向经济学、社会学、政治学、教育学等社会科学的论文精读与横向对比：研究问题与理论、研究设计、数据与方法、核心发现、政策或实践意义、研究局限。",
+    "en": "Structured reading and comparison of social science papers: research questions, theory, design, data and methods, findings, policy implications, limitations."
+  },
+  "default_lang": "zh",
+  "supported_langs": ["zh"],
+
+  "chunking": {
+    "markers": [
+      "abstract",
+      "introduction",
+      "literature review",
+      "theoretical framework",
+      "data",
+      "methodology",
+      "empirical strategy",
+      "results",
+      "findings",
+      "discussion",
+      "conclusion",
+      "robustness"
+    ],
+    "high_value_keywords": [
+      "abstract",
+      "we find",
+      "empirical",
+      "regression",
+      "identification",
+      "causal",
+      "survey",
+      "sample",
+      "robustness",
+      "significant",
+      "limitation",
+      "conclusion"
+    ],
+    "max_chunks": 8,
+    "chunk_size": 12000,
+    "overlap": 500,
+    "short_paper_threshold": 15000,
+    "max_workers": 4
+  },
+
+  "comparison_queries": [
+    "研究问题与理论框架",
+    "研究设计与识别策略",
+    "数据来源与样本",
+    "核心发现与效应大小",
+    "研究局限与未来方向"
+  ],
+
+  "table_dimensions": {
+    "zh": [
+      "研究问题",
+      "理论框架",
+      "研究设计/识别策略",
+      "数据与样本",
+      "核心发现",
+      "效应大小与显著性",
+      "政策或实践意义",
+      "研究局限"
+    ]
+  },
+
+  "hallucination_patterns": [
+    "具有重要的政策意义",
+    "为政策制定提供了依据",
+    "填补了研究空白",
+    "首次实证检验",
+    "显著促进了",
+    "本研究具有重大理论价值",
+    "结论具有普遍适用性"
+  ],
+  "min_english_terms": 3,
+
+  "not_mentioned": {
+    "zh": "未提及"
+  },
+  "column_not_mentioned": {
+    "zh": "原文未提及"
+  },
+
+  "prompts": {
+    "extraction": "prompts/extraction.zh.md",
+    "column": "prompts/column.zh.md",
+    "analysis": "prompts/analysis.zh.md",
+    "profile": "prompts/profile.zh.md"
+  },
+
+  "eval_cases": "eval_cases.jsonl"
+}

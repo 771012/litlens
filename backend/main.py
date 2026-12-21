@@ -106,7 +106,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="LitLens",
-    description="AI 论文精读与横向对比：自带 API Key，本地部署，数据不出你的机器",
+    description="论文精读与横向对比：多领域系统模板，自带 API Key，本地部署，数据不出你的机器",
     version="1.0.0",
     lifespan=lifespan,
 )
