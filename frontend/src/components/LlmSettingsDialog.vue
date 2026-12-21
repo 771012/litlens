@@ -161,7 +161,7 @@ watch(
 
 .llm-hint {
   margin: 6px 0 0;
-  color: var(--mist);
+  color: var(--slate);
   font-size: 12px;
   line-height: 1.6;
 }
