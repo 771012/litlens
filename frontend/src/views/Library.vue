@@ -90,7 +90,7 @@
         </el-col>
       </el-row>
 
-      <div v-if="filteredPapers.length === 0" class="empty">
+      <div v-if="!listLoading && filteredPapers.length === 0" class="empty">
         <el-empty :description="$t('library.empty')">
           <!-- 首次使用的引导：没配模型时先引导配 Key，否则上传后也没法解析 -->
           <template #default>
@@ -106,7 +106,7 @@
         </el-empty>
       </div>
 
-      <el-table :data="filteredPapers" v-else stripe>
+      <el-table :data="filteredPapers" v-else stripe v-loading="listLoading">
         <el-table-column prop="title" min-width="300">
           <template #header>
             <span>{{ $t('library.title') }}</span>
@@ -200,6 +200,7 @@ const { t } = useI18n()
 const papers = ref([])
 const searchQuery = ref('')
 const categoryFilter = ref('')
+const listLoading = ref(false)
 const uploadFiles = ref([])
 
 // 分类完全由用户自定：候选 = 文献库中实际出现过的分类
@@ -360,11 +361,14 @@ const handleDelete = async (paper) => {
 }
 
 const loadPapers = async () => {
+  listLoading.value = true
   try {
     const result = await libraryApi.listPapers(searchQuery.value, categoryFilter.value)
     papers.value = result.papers
   } catch (error) {
     ElMessage.error(t('library.msgLoadFailed', { msg: error.message }))
+  } finally {
+    listLoading.value = false
   }
 }
 

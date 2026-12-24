@@ -21,7 +21,7 @@
       </div>
     </el-dialog>
 
-        <el-card>
+        <el-card v-loading="papersLoading">
       <template #header>
         <div style="display: flex; justify-content: space-between; align-items: center">
           <span>{{ $t('comparison.selectPapers', { max: maxPapersPerComparison }) }}</span>
@@ -76,7 +76,7 @@
           </div>
         </div>
       </div>
-      <el-empty v-if="filteredPapers.length === 0" :description="$t('comparison.emptyCategory')" :image-size="40" />
+      <el-empty v-if="!papersLoading && filteredPapers.length === 0" :description="$t('comparison.emptyCategory')" :image-size="40" />
     </el-card>
 
     <el-card v-if="selectedIds.length >= 2" style="margin-top: 16px">
@@ -100,9 +100,9 @@
       {{ $t('comparison.needTwoAlert', { count: selectedIds.length }) }}
     </el-alert>
 
-    <el-card style="margin-top: 16px">
+    <el-card v-loading="historyLoading" style="margin-top: 16px">
       <template #header>{{ $t('comparison.history') }}</template>
-      <div v-if="historyList.length === 0" class="placeholder">{{ $t('comparison.noHistory') }}</div>
+      <div v-if="!historyLoading && historyList.length === 0" class="placeholder">{{ $t('comparison.noHistory') }}</div>
       <div v-else>
         <div
           v-for="item in historyList"
@@ -451,12 +451,18 @@ const stopProgress = (success) => {
   }
 }
 
+const papersLoading = ref(false)
+const historyLoading = ref(false)
+
 const loadPapers = async () => {
+  papersLoading.value = true
   try {
     const result = await libraryApi.listPapers()
     papers.value = result.papers || []
   } catch (error) {
     ElMessage.error(t('comparison.loadFailed', { msg: error.message }))
+  } finally {
+    papersLoading.value = false
   }
 }
 
@@ -554,11 +560,14 @@ const downloadReport = () => {
 }
 
 const loadHistory = async () => {
+  historyLoading.value = true
   try {
     const result = await comparisonApi.listHistory()
     historyList.value = result.history || []
   } catch (error) {
     ElMessage.error(t('comparison.loadHistoryFailed', { msg: error.message }))
+  } finally {
+    historyLoading.value = false
   }
 }
 

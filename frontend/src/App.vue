@@ -22,24 +22,12 @@
       </el-main>
       <SiteFooter v-if="!isSingleUser()" />
     </el-container>
-
-    <!-- 全局 Loading -->
-    <el-overlay v-if="globalLoading" v-model="globalLoading" :z-index="9999">
-      <div class="loading-overlay">
-        <div class="loading-pulse">
-          <div class="pulse-bar"></div>
-          <div class="pulse-bar short"></div>
-        </div>
-        <p style="color: var(--slate); margin-top: 16px; font-size: 13px;">{{ $t('common.loading') }}</p>
-      </div>
-    </el-overlay>
   </el-container>
   </el-config-provider>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { ElOverlay } from 'element-plus'
 import { useRoute } from 'vue-router'
 import Sidebar from './components/Sidebar.vue'
 import SiteFooter from './components/SiteFooter.vue'
@@ -54,46 +42,7 @@ const route = useRoute()
 const elementLocale = computed(() => elementLocales[getLocale()])
 const isStandalonePage = computed(() => ['/login', '/terms', '/privacy', '/disclaimer'].includes(route.path))
 
-const globalLoading = ref(false)
-let loadingTimer = null
-
-const handleRequestStart = () => {
-  if (!loadingTimer) {
-    loadingTimer = setTimeout(() => {
-      globalLoading.value = true
-      resetSafetyTimeout()
-    }, 300)
-  }
-}
-
-const handleRequestEnd = () => {
-  if (loadingTimer) {
-    clearTimeout(loadingTimer)
-    loadingTimer = null
-  }
-  globalLoading.value = false
-  if (safetyTimeout) {
-    clearTimeout(safetyTimeout)
-    safetyTimeout = null
-  }
-}
-
-let safetyTimeout = null
-const resetSafetyTimeout = () => {
-  if (safetyTimeout) clearTimeout(safetyTimeout)
-  safetyTimeout = setTimeout(() => {
-    globalLoading.value = false
-    if (loadingTimer) {
-      clearTimeout(loadingTimer)
-      loadingTimer = null
-    }
-  }, 30000)
-}
-
 onMounted(() => {
-  window.addEventListener('api:request-start', handleRequestStart)
-  window.addEventListener('api:request-end', handleRequestEnd)
-  // 单机模式没有令牌，但仍要拉一次用户信息，侧边栏才知道展示什么
   if (authApi.isLoggedIn() || isSingleUser()) {
     authApi.refreshUser()
   }
@@ -101,10 +50,6 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('api:request-start', handleRequestStart)
-  window.removeEventListener('api:request-end', handleRequestEnd)
-  if (loadingTimer) clearTimeout(loadingTimer)
-  if (safetyTimeout) clearTimeout(safetyTimeout)
   stopUserStateSync()
 })
 </script>
@@ -215,40 +160,6 @@ code, pre, kbd, samp {
 .el-table th.el-table__cell {
   font-weight: 600;
   color: var(--graphite);
-}
-
-/* ===== Loading Overlay ===== */
-.loading-overlay {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  background: rgba(248, 247, 244, 0.85);
-  backdrop-filter: blur(4px);
-}
-
-.loading-pulse {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 48px;
-}
-
-.pulse-bar {
-  height: 4px;
-  background: var(--amber);
-  border-radius: 2px;
-  animation: pulse-width 1.2s ease-in-out infinite;
-}
-
-.pulse-bar.short {
-  animation-delay: 0.15s;
-}
-
-@keyframes pulse-width {
-  0%, 100% { width: 100%; opacity: 0.4; }
-  50% { width: 60%; opacity: 1; }
 }
 
 /* ===== Page Transitions ===== */

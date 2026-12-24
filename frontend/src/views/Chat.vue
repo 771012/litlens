@@ -15,7 +15,7 @@
             {{ $t('chat.newChat') }}
           </el-button>
           <el-divider />
-          <div class="session-list">
+          <div class="session-list" v-loading="sessionsLoading">
             <div
               v-for="s in sessions"
               :key="s.id"
@@ -247,12 +247,17 @@ const removePaper = (pid) => {
   contextPaperIds.value = contextPaperIds.value.filter(function(id) { return id !== pid })
 }
 
+const sessionsLoading = ref(false)
+
 const loadSessions = async () => {
+  sessionsLoading.value = true
   try {
     const result = await chatApi.listSessions()
     sessions.value = result.sessions
   } catch {
     sessions.value = []
+  } finally {
+    sessionsLoading.value = false
   }
 }
 
